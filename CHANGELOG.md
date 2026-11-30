@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.4.1] - 2026-11-29
+
+### Changed
+
+- When dice tie for highest, the die with the most sides supplies the base score. Every other die that rolled its maximum adds +1. A d4 and a d6 both showing 4 now score 5.
+
 ## [0.4.0] - 2026-07-25
 
 ### Added

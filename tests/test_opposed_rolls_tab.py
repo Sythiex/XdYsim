@@ -129,9 +129,9 @@ def test_opposed_rolls_tab_applies_attacker_edge_hindrance_to_summary_and_matric
         win_item = tab.win_table.item(1, 1)
         margin_item = tab.margin_table.item(1, 1)
 
-        assert tab.win_label.text() == "54.9479% (211/384)"
-        assert tab.lte_label.text() == "45.0521% (173/384)"
-        assert tab.margin_label.text() == "1.238426"
+        assert tab.win_label.text() == "55.3819% (319/576)"
+        assert tab.lte_label.text() == "44.6181% (257/576)"
+        assert tab.margin_label.text() == "1.245660"
         assert win_item is not None
         assert margin_item is not None
         assert win_item.text() == f"{win_matrix[1, 1]:.4%}"
@@ -157,9 +157,9 @@ def test_opposed_rolls_tab_applies_attacker_circumstance_to_summary_and_matrices
         win_item = tab.win_table.item(1, 1)
         margin_item = tab.margin_table.item(1, 1)
 
-        assert tab.win_label.text() == "59.5486% (343/576)"
-        assert tab.lte_label.text() == "40.4514% (233/576)"
-        assert tab.margin_label.text() == "1.435764"
+        assert tab.win_label.text() == "59.0278% (85/144)"
+        assert tab.lte_label.text() == "40.9722% (59/144)"
+        assert tab.margin_label.text() == "1.442708"
         assert win_item is not None
         assert margin_item is not None
         assert win_item.text() == f"{win_matrix[1, 1]:.4%}"

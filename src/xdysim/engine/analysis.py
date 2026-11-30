@@ -23,13 +23,19 @@ from xdysim.engine.models import (
 
 
 def _resolve_roll(rolls: tuple[int, ...], dice: tuple[int, ...]) -> int:
-    highest = max(rolls)
-    bonus = sum(
-        1
-        for roll, sides in zip(rolls, dice, strict=True)
-        if roll == sides and roll < highest
-    )
-    return highest + bonus
+    """Use the largest die tied for highest as the base. Other maxed dice add one."""
+    pairs = zip(rolls, dice, strict=True)
+    first_die = next(pairs, None)
+    if first_die is None:
+        raise ValueError("a roll must contain at least one die")
+
+    base_roll, base_sides = first_die
+    maxed_dice = int(base_roll == base_sides)
+    for roll, sides in pairs:
+        maxed_dice += roll == sides
+        if roll > base_roll or (roll == base_roll and sides > base_sides):
+            base_roll, base_sides = roll, sides
+    return base_roll + maxed_dice - int(base_roll == base_sides)
 
 
 @cache

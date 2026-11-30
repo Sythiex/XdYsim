@@ -65,7 +65,8 @@ def test_static_checks_tab_shows_result_lte_dc_row() -> None:
         labels = {label.text() for label in tab.findChildren(QLabel)}
         assert "Result <= DC" in labels
         assert "Result >= DC" not in labels
-        assert tab.lte_label.text() == "66.6667% (2/3)"
+        assert tab.lte_label.text() == "62.5000% (5/8)"
+        assert _chart_values(tab) == pytest.approx([100 * n / 24 for n in (1, 3, 5, 6, 4, 4, 1)])
     finally:
         tab.close()
 
