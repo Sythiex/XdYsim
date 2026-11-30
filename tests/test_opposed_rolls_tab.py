@@ -52,15 +52,15 @@ def test_opposed_rolls_tab_setup_controls_use_expected_order() -> None:
     try:
         controls_layout = _controls_layout(tab)
         attacker_label = controls_layout.labelForField(tab.attacker_combo)
-        attacker_edge_hindrance_label = controls_layout.labelForField(
-            tab.attacker_edge_hindrance_spin
+        attacker_advantage_disadvantage_label = controls_layout.labelForField(
+            tab.attacker_advantage_disadvantage_spin
         )
         attacker_circumstance_label = controls_layout.labelForField(
             tab.attacker_circumstance_spin
         )
         defender_label = controls_layout.labelForField(tab.defender_combo)
-        defender_edge_hindrance_label = controls_layout.labelForField(
-            tab.defender_edge_hindrance_spin
+        defender_advantage_disadvantage_label = controls_layout.labelForField(
+            tab.defender_advantage_disadvantage_spin
         )
         defender_circumstance_label = controls_layout.labelForField(
             tab.defender_circumstance_spin
@@ -68,31 +68,31 @@ def test_opposed_rolls_tab_setup_controls_use_expected_order() -> None:
 
         assert isinstance(attacker_label, QLabel)
         assert attacker_label.text() == "Attacker"
-        assert isinstance(attacker_edge_hindrance_label, QLabel)
-        assert attacker_edge_hindrance_label.text() == "Attacker Edge / Hindrance"
+        assert isinstance(attacker_advantage_disadvantage_label, QLabel)
+        assert attacker_advantage_disadvantage_label.text() == "Attacker Advantage / Disadvantage"
         assert isinstance(attacker_circumstance_label, QLabel)
         assert attacker_circumstance_label.text() == "Attacker Circumstance"
         assert isinstance(defender_label, QLabel)
         assert defender_label.text() == "Defender"
-        assert isinstance(defender_edge_hindrance_label, QLabel)
-        assert defender_edge_hindrance_label.text() == "Defender Edge / Hindrance"
+        assert isinstance(defender_advantage_disadvantage_label, QLabel)
+        assert defender_advantage_disadvantage_label.text() == "Defender Advantage / Disadvantage"
         assert isinstance(defender_circumstance_label, QLabel)
         assert defender_circumstance_label.text() == "Defender Circumstance"
         assert _field_row(controls_layout, tab.attacker_combo) == 0
-        assert _field_row(controls_layout, tab.attacker_edge_hindrance_spin) == 1
+        assert _field_row(controls_layout, tab.attacker_advantage_disadvantage_spin) == 1
         assert _field_row(controls_layout, tab.attacker_circumstance_spin) == 2
         assert _field_row(controls_layout, tab.defender_combo) == 3
-        assert _field_row(controls_layout, tab.defender_edge_hindrance_spin) == 4
+        assert _field_row(controls_layout, tab.defender_advantage_disadvantage_spin) == 4
         assert _field_row(controls_layout, tab.defender_circumstance_spin) == 5
-        assert tab.attacker_edge_hindrance_spin.minimum() == -10
-        assert tab.attacker_edge_hindrance_spin.maximum() == 10
-        assert tab.attacker_edge_hindrance_spin.value() == 0
+        assert tab.attacker_advantage_disadvantage_spin.minimum() == -10
+        assert tab.attacker_advantage_disadvantage_spin.maximum() == 10
+        assert tab.attacker_advantage_disadvantage_spin.value() == 0
         assert tab.attacker_circumstance_spin.minimum() == -40
         assert tab.attacker_circumstance_spin.maximum() == 40
         assert tab.attacker_circumstance_spin.value() == 0
-        assert tab.defender_edge_hindrance_spin.minimum() == -10
-        assert tab.defender_edge_hindrance_spin.maximum() == 10
-        assert tab.defender_edge_hindrance_spin.value() == 0
+        assert tab.defender_advantage_disadvantage_spin.minimum() == -10
+        assert tab.defender_advantage_disadvantage_spin.maximum() == 10
+        assert tab.defender_advantage_disadvantage_spin.value() == 0
         assert tab.defender_circumstance_spin.minimum() == -40
         assert tab.defender_circumstance_spin.maximum() == 40
         assert tab.defender_circumstance_spin.value() == 0
@@ -112,19 +112,19 @@ def test_opposed_rolls_tab_shows_attacker_lte_defender_row() -> None:
         tab.close()
 
 
-def test_opposed_rolls_tab_applies_attacker_edge_hindrance_to_summary_and_matrices() -> None:
+def test_opposed_rolls_tab_applies_attacker_advantage_to_summary_and_matrices() -> None:
     app = _application()
     tab = OpposedRollsTab()
 
     try:
         tab.attacker_combo.setCurrentIndex(1)
         tab.defender_combo.setCurrentIndex(1)
-        tab.attacker_edge_hindrance_spin.setValue(1)
+        tab.attacker_advantage_disadvantage_spin.setValue(1)
         app.processEvents()
 
         _pools, win_matrix, margin_matrix = opposed_metric_matrices(
-            attacker_edge_hindrance=1,
-            defender_edge_hindrance=0,
+            attacker_advantage_disadvantage=1,
+            defender_advantage_disadvantage=0,
         )
         win_item = tab.win_table.item(1, 1)
         margin_item = tab.margin_table.item(1, 1)

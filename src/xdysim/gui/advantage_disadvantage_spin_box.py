@@ -1,14 +1,14 @@
-"""Shared Edge/Hindrance spin box."""
+"""Shared Advantage/Disadvantage spin box."""
 
 from __future__ import annotations
 
 from PySide6.QtWidgets import QSpinBox
 
 
-class EdgeHindranceSpinBox(QSpinBox):
+class AdvantageDisadvantageSpinBox(QSpinBox):
     def textFromValue(self, value: int) -> str:  # noqa: N802
         if value > 0:
-            return f"+{value} Edge"
+            return f"+{value} Advantage"
         if value < 0:
-            return f"{value} Hindrance"
+            return f"{value} Disadvantage"
         return "0"

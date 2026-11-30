@@ -18,7 +18,7 @@ from xdysim.engine import (
     all_dice_pools,
     apply_injury,
     distribution_for_rank,
-    distribution_for_rank_with_edge,
+    distribution_for_rank_with_advantage,
     opposed_metric_matrices,
     opposed_roll,
     resolve_martial_attack,
@@ -102,16 +102,16 @@ def test_distribution_matches_exact_outcome_counts(rank: SkillRank) -> None:
     }
 
 
-def test_edge_zero_distribution_matches_base_distribution() -> None:
+def test_advantage_zero_distribution_matches_base_distribution() -> None:
     for rank in ALL_SKILL_RANKS:
-        assert distribution_for_rank_with_edge(rank).pmf == distribution_for_rank(rank).pmf
-        assert distribution_for_rank_with_edge(rank, edge_hindrance=0).pmf == (
+        assert distribution_for_rank_with_advantage(rank).pmf == distribution_for_rank(rank).pmf
+        assert distribution_for_rank_with_advantage(rank, advantage_disadvantage=0).pmf == (
             distribution_for_rank(rank).pmf
         )
 
 
-def test_rank_one_edge_distribution_matches_known_profile() -> None:
-    distribution = distribution_for_rank_with_edge(SkillRank.ONE, edge_hindrance=1)
+def test_rank_one_advantage_distribution_matches_known_profile() -> None:
+    distribution = distribution_for_rank_with_advantage(SkillRank.ONE, advantage_disadvantage=1)
 
     assert distribution.pmf == {
         1: Fraction(1, 16),
@@ -121,8 +121,8 @@ def test_rank_one_edge_distribution_matches_known_profile() -> None:
     }
 
 
-def test_rank_one_hindrance_distribution_matches_known_profile() -> None:
-    distribution = distribution_for_rank_with_edge(SkillRank.ONE, edge_hindrance=-1)
+def test_rank_one_disadvantage_distribution_matches_known_profile() -> None:
+    distribution = distribution_for_rank_with_advantage(SkillRank.ONE, advantage_disadvantage=-1)
 
     assert distribution.pmf == {
         1: Fraction(7, 16),
@@ -133,7 +133,7 @@ def test_rank_one_hindrance_distribution_matches_known_profile() -> None:
 
 
 @pytest.mark.parametrize(
-    ("edge_hindrance", "expected_pmf"),
+    ("advantage_disadvantage", "expected_pmf"),
     [
         (
             1,
@@ -161,25 +161,25 @@ def test_rank_one_hindrance_distribution_matches_known_profile() -> None:
         ),
     ],
 )
-def test_rank_two_edge_hindrance_distribution_matches_known_profile(
-    edge_hindrance: int,
+def test_rank_two_advantage_disadvantage_distribution_matches_known_profile(
+    advantage_disadvantage: int,
     expected_pmf: dict[int, Fraction],
 ) -> None:
-    distribution = distribution_for_rank_with_edge(
+    distribution = distribution_for_rank_with_advantage(
         SkillRank.TWO,
-        edge_hindrance=edge_hindrance,
+        advantage_disadvantage=advantage_disadvantage,
     )
 
     assert distribution.pmf == expected_pmf
 
 
-@pytest.mark.parametrize("edge_hindrance", [-2, -1, 0, 1, 2])
-def test_edge_hindrance_distribution_probability_mass_sums_to_one(
-    edge_hindrance: int,
+@pytest.mark.parametrize("advantage_disadvantage", [-2, -1, 0, 1, 2])
+def test_advantage_disadvantage_distribution_probability_mass_sums_to_one(
+    advantage_disadvantage: int,
 ) -> None:
-    distribution = distribution_for_rank_with_edge(
+    distribution = distribution_for_rank_with_advantage(
         SkillRank.THREE,
-        edge_hindrance=edge_hindrance,
+        advantage_disadvantage=advantage_disadvantage,
     )
 
     assert sum(distribution.pmf.values(), start=Fraction()) == Fraction(1, 1)
@@ -205,31 +205,31 @@ def test_static_check_applies_negative_circumstance() -> None:
     assert summary.probability_lte == Fraction(23, 24)
 
 
-def test_static_check_applies_edge() -> None:
-    summary = static_check(SkillRank.ONE, 2, edge_hindrance=1)
+def test_static_check_applies_advantage() -> None:
+    summary = static_check(SkillRank.ONE, 2, advantage_disadvantage=1)
 
-    assert summary.edge_hindrance == 1
+    assert summary.advantage_disadvantage == 1
     assert summary.probability_gt == Fraction(3, 4)
     assert summary.probability_eq == Fraction(3, 16)
     assert summary.probability_gte == Fraction(15, 16)
     assert summary.probability_lte == Fraction(1, 4)
 
 
-def test_static_check_applies_hindrance() -> None:
-    summary = static_check(SkillRank.ONE, 2, edge_hindrance=-1)
+def test_static_check_applies_disadvantage() -> None:
+    summary = static_check(SkillRank.ONE, 2, advantage_disadvantage=-1)
 
-    assert summary.edge_hindrance == -1
+    assert summary.advantage_disadvantage == -1
     assert summary.probability_gt == Fraction(1, 4)
     assert summary.probability_eq == Fraction(5, 16)
     assert summary.probability_gte == Fraction(9, 16)
     assert summary.probability_lte == Fraction(3, 4)
 
 
-def test_static_check_applies_circumstance_after_edge() -> None:
-    summary = static_check(SkillRank.ONE, 2, circumstance=1, edge_hindrance=1)
+def test_static_check_applies_circumstance_after_advantage() -> None:
+    summary = static_check(SkillRank.ONE, 2, circumstance=1, advantage_disadvantage=1)
 
     assert summary.circumstance == 1
-    assert summary.edge_hindrance == 1
+    assert summary.advantage_disadvantage == 1
     assert summary.probability_gt == Fraction(15, 16)
     assert summary.probability_eq == Fraction(1, 16)
     assert summary.probability_lte == Fraction(1, 16)
@@ -283,13 +283,13 @@ def test_static_check_probability_is_monotonic_by_circumstance(
 
 
 @pytest.mark.parametrize("dc", range(0, 8))
-def test_static_check_probability_is_monotonic_by_edge_hindrance(dc: int) -> None:
-    hindrance = static_check(SkillRank.TWO, dc, edge_hindrance=-1)
+def test_static_check_probability_is_monotonic_by_advantage_disadvantage(dc: int) -> None:
+    disadvantage = static_check(SkillRank.TWO, dc, advantage_disadvantage=-1)
     normal = static_check(SkillRank.TWO, dc)
-    edge = static_check(SkillRank.TWO, dc, edge_hindrance=1)
+    advantage = static_check(SkillRank.TWO, dc, advantage_disadvantage=1)
 
-    assert hindrance.probability_gt <= normal.probability_gt <= edge.probability_gt
-    assert hindrance.probability_lte >= normal.probability_lte >= edge.probability_lte
+    assert disadvantage.probability_gt <= normal.probability_gt <= advantage.probability_gt
+    assert disadvantage.probability_lte >= normal.probability_lte >= advantage.probability_lte
 
 
 @given(attacker=RANK_STRATEGY, defender=RANK_STRATEGY)
@@ -346,8 +346,8 @@ def test_opposed_roll_applies_circumstances(
 
 @pytest.mark.parametrize(
     (
-        "attacker_edge_hindrance",
-        "defender_edge_hindrance",
+        "attacker_advantage_disadvantage",
+        "defender_advantage_disadvantage",
         "expected_win",
         "expected_tie",
         "expected_lte",
@@ -366,9 +366,9 @@ def test_opposed_roll_applies_circumstances(
         ),
     ],
 )
-def test_opposed_roll_applies_edge_hindrance(
-    attacker_edge_hindrance: int,
-    defender_edge_hindrance: int,
+def test_opposed_roll_applies_advantage_disadvantage(
+    attacker_advantage_disadvantage: int,
+    defender_advantage_disadvantage: int,
     expected_win: Fraction,
     expected_tie: Fraction,
     expected_lte: Fraction,
@@ -377,12 +377,12 @@ def test_opposed_roll_applies_edge_hindrance(
     summary = opposed_roll(
         SkillRank.TWO,
         SkillRank.TWO,
-        attacker_edge_hindrance=attacker_edge_hindrance,
-        defender_edge_hindrance=defender_edge_hindrance,
+        attacker_advantage_disadvantage=attacker_advantage_disadvantage,
+        defender_advantage_disadvantage=defender_advantage_disadvantage,
     )
 
-    assert summary.attacker_edge_hindrance == attacker_edge_hindrance
-    assert summary.defender_edge_hindrance == defender_edge_hindrance
+    assert summary.attacker_advantage_disadvantage == attacker_advantage_disadvantage
+    assert summary.defender_advantage_disadvantage == defender_advantage_disadvantage
     assert summary.probability_attacker_win == expected_win
     assert summary.probability_tie == expected_tie
     assert summary.probability_attacker_lte == expected_lte
@@ -433,32 +433,32 @@ def test_opposed_symmetry_relationship_with_circumstances(
     defender=RANK_STRATEGY,
     attacker_circumstance=st.integers(min_value=-3, max_value=3),
     defender_circumstance=st.integers(min_value=-3, max_value=3),
-    attacker_edge_hindrance=st.integers(min_value=-1, max_value=1),
-    defender_edge_hindrance=st.integers(min_value=-1, max_value=1),
+    attacker_advantage_disadvantage=st.integers(min_value=-1, max_value=1),
+    defender_advantage_disadvantage=st.integers(min_value=-1, max_value=1),
 )
 def test_opposed_symmetry_relationship_with_modifiers(
     attacker: SkillRank,
     defender: SkillRank,
     attacker_circumstance: int,
     defender_circumstance: int,
-    attacker_edge_hindrance: int,
-    defender_edge_hindrance: int,
+    attacker_advantage_disadvantage: int,
+    defender_advantage_disadvantage: int,
 ) -> None:
     forward = opposed_roll(
         attacker,
         defender,
         attacker_circumstance=attacker_circumstance,
         defender_circumstance=defender_circumstance,
-        attacker_edge_hindrance=attacker_edge_hindrance,
-        defender_edge_hindrance=defender_edge_hindrance,
+        attacker_advantage_disadvantage=attacker_advantage_disadvantage,
+        defender_advantage_disadvantage=defender_advantage_disadvantage,
     )
     reverse = opposed_roll(
         defender,
         attacker,
         attacker_circumstance=defender_circumstance,
         defender_circumstance=attacker_circumstance,
-        attacker_edge_hindrance=defender_edge_hindrance,
-        defender_edge_hindrance=attacker_edge_hindrance,
+        attacker_advantage_disadvantage=defender_advantage_disadvantage,
+        defender_advantage_disadvantage=attacker_advantage_disadvantage,
     )
 
     assert forward.probability_tie == reverse.probability_tie
@@ -508,32 +508,32 @@ def test_opposed_roll_improves_with_attacker_circumstance(
     defender=RANK_STRATEGY,
     attacker_circumstance=st.integers(min_value=-3, max_value=3),
     defender_circumstance=st.integers(min_value=-3, max_value=3),
-    attacker_edge_hindrance=st.integers(min_value=-1, max_value=0),
-    defender_edge_hindrance=st.integers(min_value=-1, max_value=1),
+    attacker_advantage_disadvantage=st.integers(min_value=-1, max_value=0),
+    defender_advantage_disadvantage=st.integers(min_value=-1, max_value=1),
 )
-def test_opposed_roll_improves_with_attacker_edge_hindrance(
+def test_opposed_roll_improves_with_attacker_advantage_disadvantage(
     attacker: SkillRank,
     defender: SkillRank,
     attacker_circumstance: int,
     defender_circumstance: int,
-    attacker_edge_hindrance: int,
-    defender_edge_hindrance: int,
+    attacker_advantage_disadvantage: int,
+    defender_advantage_disadvantage: int,
 ) -> None:
     current = opposed_roll(
         attacker,
         defender,
         attacker_circumstance=attacker_circumstance,
         defender_circumstance=defender_circumstance,
-        attacker_edge_hindrance=attacker_edge_hindrance,
-        defender_edge_hindrance=defender_edge_hindrance,
+        attacker_advantage_disadvantage=attacker_advantage_disadvantage,
+        defender_advantage_disadvantage=defender_advantage_disadvantage,
     )
     increased = opposed_roll(
         attacker,
         defender,
         attacker_circumstance=attacker_circumstance,
         defender_circumstance=defender_circumstance,
-        attacker_edge_hindrance=attacker_edge_hindrance + 1,
-        defender_edge_hindrance=defender_edge_hindrance,
+        attacker_advantage_disadvantage=attacker_advantage_disadvantage + 1,
+        defender_advantage_disadvantage=defender_advantage_disadvantage,
     )
 
     assert current.probability_attacker_win <= increased.probability_attacker_win
@@ -575,32 +575,32 @@ def test_opposed_roll_declines_with_defender_circumstance(
     defender=RANK_STRATEGY,
     attacker_circumstance=st.integers(min_value=-3, max_value=3),
     defender_circumstance=st.integers(min_value=-3, max_value=3),
-    attacker_edge_hindrance=st.integers(min_value=-1, max_value=1),
-    defender_edge_hindrance=st.integers(min_value=-1, max_value=0),
+    attacker_advantage_disadvantage=st.integers(min_value=-1, max_value=1),
+    defender_advantage_disadvantage=st.integers(min_value=-1, max_value=0),
 )
-def test_opposed_roll_declines_with_defender_edge_hindrance(
+def test_opposed_roll_declines_with_defender_advantage_disadvantage(
     attacker: SkillRank,
     defender: SkillRank,
     attacker_circumstance: int,
     defender_circumstance: int,
-    attacker_edge_hindrance: int,
-    defender_edge_hindrance: int,
+    attacker_advantage_disadvantage: int,
+    defender_advantage_disadvantage: int,
 ) -> None:
     current = opposed_roll(
         attacker,
         defender,
         attacker_circumstance=attacker_circumstance,
         defender_circumstance=defender_circumstance,
-        attacker_edge_hindrance=attacker_edge_hindrance,
-        defender_edge_hindrance=defender_edge_hindrance,
+        attacker_advantage_disadvantage=attacker_advantage_disadvantage,
+        defender_advantage_disadvantage=defender_advantage_disadvantage,
     )
     increased = opposed_roll(
         attacker,
         defender,
         attacker_circumstance=attacker_circumstance,
         defender_circumstance=defender_circumstance,
-        attacker_edge_hindrance=attacker_edge_hindrance,
-        defender_edge_hindrance=defender_edge_hindrance + 1,
+        attacker_advantage_disadvantage=attacker_advantage_disadvantage,
+        defender_advantage_disadvantage=defender_advantage_disadvantage + 1,
     )
 
     assert current.probability_attacker_win >= increased.probability_attacker_win
@@ -623,20 +623,20 @@ def test_opposed_metric_matrices_apply_circumstances() -> None:
     assert margin_matrix[1, 1] == pytest.approx(float(summary.expected_positive_margin))
 
 
-def test_opposed_metric_matrices_apply_edge_hindrance_and_circumstances() -> None:
+def test_opposed_metric_matrices_apply_advantage_disadvantage_and_circumstances() -> None:
     _pools, win_matrix, margin_matrix = opposed_metric_matrices(
         attacker_circumstance=1,
         defender_circumstance=-1,
-        attacker_edge_hindrance=1,
-        defender_edge_hindrance=-1,
+        attacker_advantage_disadvantage=1,
+        defender_advantage_disadvantage=-1,
     )
     summary = opposed_roll(
         SkillRank.TWO,
         SkillRank.TWO,
         attacker_circumstance=1,
         defender_circumstance=-1,
-        attacker_edge_hindrance=1,
-        defender_edge_hindrance=-1,
+        attacker_advantage_disadvantage=1,
+        defender_advantage_disadvantage=-1,
     )
 
     assert win_matrix[1, 1] == pytest.approx(float(summary.probability_attacker_win))

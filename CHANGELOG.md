@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.4.2] - 2026-11-30
+
+### Changed
+
+- Renamed `Edge` to `Advantage` and `Hindrance` to `Disadvantage`.
+
 ## [0.4.1] - 2026-11-29
 
 ### Changed

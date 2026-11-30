@@ -10,7 +10,7 @@ from PySide6.QtGui import QColor, QPalette
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QFormLayout, QFrame, QLabel
 
-from xdysim.gui.edge_hindrance_spin_box import EdgeHindranceSpinBox
+from xdysim.gui.advantage_disadvantage_spin_box import AdvantageDisadvantageSpinBox
 from xdysim.gui.static_checks_tab import StaticChecksTab
 
 
@@ -79,28 +79,30 @@ def test_static_checks_tab_setup_controls_use_expected_order() -> None:
         controls_layout = _controls_layout(tab)
         dc_label = controls_layout.labelForField(tab.dc_spin)
         rank_label = controls_layout.labelForField(tab.rank_combo)
-        edge_hindrance_label = controls_layout.labelForField(tab.edge_hindrance_spin)
+        advantage_disadvantage_label = controls_layout.labelForField(
+            tab.advantage_disadvantage_spin
+        )
         circumstance_label = controls_layout.labelForField(tab.circumstance_spin)
         dc_row = _field_row(controls_layout, tab.dc_spin)
         rank_row = _field_row(controls_layout, tab.rank_combo)
-        edge_hindrance_row = _field_row(controls_layout, tab.edge_hindrance_spin)
+        advantage_disadvantage_row = _field_row(controls_layout, tab.advantage_disadvantage_spin)
         circumstance_row = _field_row(controls_layout, tab.circumstance_spin)
 
         assert isinstance(dc_label, QLabel)
         assert dc_label.text() == "Static DC"
         assert isinstance(rank_label, QLabel)
         assert rank_label.text() == "Skill Rank"
-        assert isinstance(edge_hindrance_label, QLabel)
-        assert edge_hindrance_label.text() == "Edge / Hindrance"
+        assert isinstance(advantage_disadvantage_label, QLabel)
+        assert advantage_disadvantage_label.text() == "Advantage / Disadvantage"
         assert isinstance(circumstance_label, QLabel)
         assert circumstance_label.text() == "Circumstance"
         assert dc_row == 0
         assert rank_row == dc_row + 1
-        assert edge_hindrance_row == rank_row + 1
-        assert circumstance_row == edge_hindrance_row + 1
-        assert tab.edge_hindrance_spin.minimum() == -10
-        assert tab.edge_hindrance_spin.maximum() == 10
-        assert tab.edge_hindrance_spin.value() == 0
+        assert advantage_disadvantage_row == rank_row + 1
+        assert circumstance_row == advantage_disadvantage_row + 1
+        assert tab.advantage_disadvantage_spin.minimum() == -10
+        assert tab.advantage_disadvantage_spin.maximum() == 10
+        assert tab.advantage_disadvantage_spin.value() == 0
         assert tab.circumstance_spin.minimum() == -40
         assert tab.circumstance_spin.maximum() == 40
         assert tab.circumstance_spin.value() == 0
@@ -108,14 +110,14 @@ def test_static_checks_tab_setup_controls_use_expected_order() -> None:
         tab.close()
 
 
-def test_edge_hindrance_spinner_formats_values() -> None:
-    spinner = EdgeHindranceSpinBox()
+def test_advantage_disadvantage_spinner_formats_values() -> None:
+    spinner = AdvantageDisadvantageSpinBox()
 
     assert spinner.textFromValue(0) == "0"
-    assert spinner.textFromValue(1) == "+1 Edge"
-    assert spinner.textFromValue(2) == "+2 Edge"
-    assert spinner.textFromValue(-1) == "-1 Hindrance"
-    assert spinner.textFromValue(-2) == "-2 Hindrance"
+    assert spinner.textFromValue(1) == "+1 Advantage"
+    assert spinner.textFromValue(2) == "+2 Advantage"
+    assert spinner.textFromValue(-1) == "-1 Disadvantage"
+    assert spinner.textFromValue(-2) == "-2 Disadvantage"
 
 
 def test_static_checks_tab_chart_shows_default_distribution() -> None:
@@ -169,8 +171,8 @@ def test_static_checks_tab_chart_has_at_least_three_y_axis_subdivisions() -> Non
     try:
         for rank_index in range(tab.rank_combo.count()):
             tab.rank_combo.setCurrentIndex(rank_index)
-            for edge_hindrance in range(-2, 3):
-                tab.edge_hindrance_spin.setValue(edge_hindrance)
+            for advantage_disadvantage in range(-2, 3):
+                tab.advantage_disadvantage_spin.setValue(advantage_disadvantage)
                 app.processEvents()
 
                 assert tab.distribution_chart.y_axis.tickCount() - 1 >= 3
@@ -255,12 +257,12 @@ def test_static_checks_tab_chart_extends_below_one_for_negative_results() -> Non
         tab.close()
 
 
-def test_static_checks_tab_chart_updates_for_edge_and_largest_range() -> None:
+def test_static_checks_tab_chart_updates_for_advantage_and_largest_range() -> None:
     app = _application()
     tab = StaticChecksTab()
 
     try:
-        tab.edge_hindrance_spin.setValue(1)
+        tab.advantage_disadvantage_spin.setValue(1)
         tab.circumstance_spin.setValue(1)
         app.processEvents()
 
@@ -308,14 +310,14 @@ def test_static_checks_tab_applies_circumstance_to_summary_and_distribution() ->
         tab.close()
 
 
-def test_static_checks_tab_applies_edge_hindrance_to_summary_and_distribution() -> None:
+def test_static_checks_tab_applies_advantage_disadvantage_to_summary_and_distribution() -> None:
     app = _application()
     tab = StaticChecksTab()
 
     try:
         tab.rank_combo.setCurrentIndex(0)
         tab.dc_spin.setValue(2)
-        tab.edge_hindrance_spin.setValue(1)
+        tab.advantage_disadvantage_spin.setValue(1)
         tab.circumstance_spin.setValue(1)
         app.processEvents()
 
